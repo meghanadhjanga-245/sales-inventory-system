@@ -68,6 +68,18 @@ async def validation_error_handler(_: Request, exc: RequestValidationError) -> J
     )
 
 
+@app.get("/", tags=["meta"])
+def index() -> dict:
+    """Friendly landing payload so the bare service URL is not a 404."""
+    return {
+        "service": settings.app_name,
+        "status": "ok",
+        "version": "1.0.0",
+        "health": "/api/health",
+        "docs": "/docs",
+    }
+
+
 @app.get("/api/health", tags=["meta"])
 def health() -> dict:
     return {"status": "ok", "database": "sqlite" if settings.is_sqlite else "mysql"}
