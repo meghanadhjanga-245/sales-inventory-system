@@ -1,0 +1,49 @@
+# Render blueprint: one FastAPI web service + one static React site.
+# Create both from this file via Render → New → Blueprint.
+# Free tier has no managed MySQL, so the API uses its SQLite fallback unless you
+# point DATABASE_URL at an external MySQL server.
+services:
+  - type: web
+    name: northwind-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: MANAGER_EMAIL
+        sync: false
+
+  - type: web
+    name: northwind-web
+    runtime: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist/client
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
